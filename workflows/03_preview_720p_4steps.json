@@ -1,0 +1,12 @@
+{
+    "_comment": "Fast preview profile. 1280x720, 4 steps, 10s. RTX 4090 实测 25m41s, VRAM peak 12.16 GB. 用来快速试构图/运镜，画质低于 100 步但能省约 2/3 时间。",
+    "model_type": "magi2",
+    "prompt": "A rainy neon street at night, cinematic, shallow depth of field. A woman in a yellow raincoat walks toward the camera under a transparent umbrella. 0-4s: she walks past glowing shop signs, reflections shimmering on the wet pavement. 4-7s: she stops and looks up at the sky. 7-10s: she smiles and says \"Finally, the rain.\" Sound: steady rain drumming on the umbrella, distant traffic, her soft clear voice.",
+    "resolution": "1280x720",
+    "video_length": 125,
+    "num_inference_steps": 4,
+    "guidance_scale": 5.0,
+    "audio_guidance_scale": 7.0,
+    "flow_shift": 7.0,
+    "seed": 42
+}

@@ -1,0 +1,33 @@
+WanGP 24GB-GPU patch -- MoE expert Triton kernel tile size
+==========================================================
+
+目标文件: shared/kernels/expert_dense_triton.py
+函数:     _block_config(device)
+
+行号仅供参考, 实际应用请用 apply_patch.ps1 (幂等, 会自动备份 .orig)。
+
+--- a/shared/kernels/expert_dense_triton.py
++++ b/shared/kernels/expert_dense_triton.py
+@@ def _block_config(device):
+     def _block_config(device):
+         major = torch.cuda.get_device_capability(device)[0]
+         # (BLOCK_T, BLOCK_DH, BLOCK_DE, stages, warps): upstream's choices, sm_120 has ~99 KB of shared memory.
+-        small_smem = major == 12
++        # Local patch: Ada/Ampere (sm_8x) also cap at ~99 KB shared memory per block, so the
++        # 128-row tile requests 120 KB and Triton refuses to launch:
++        #   out of resource: shared memory, Required 122880 > 101376
++        small_smem = major == 12 or major < 9
+         return (64, 64, 32, 2, 4) if small_smem else (128, 64, 32, 2, 8)
+
+
+原因
+----
+Upstream 只在 sm_120 (Blackwell) 上用 64 行 tile。128 行 tile 需要 122880 字节
+shared memory, 而 Ada (sm_89) / Ampere (sm_86) 每个 block 的上限是 101376 字节,
+Triton 直接拒绝启动。放开条件后这些卡走 64 行 tile, 正常跑通。
+
+影响
+----
+- sm_120: 无变化 (原本就走 64 行)
+- sm_89 / sm_86: 从崩溃变为可用
+- sm_90+ (Hopper): 无变化, 仍走 128 行

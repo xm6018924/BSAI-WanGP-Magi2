@@ -1,0 +1,16 @@
+{
+    "_comment": "Stage 2 / refiner. Takes a finished preview mp4 via video_guide and refines it to 1080p. RTX 4090 实测 5 steps = 15m31s, VRAM peak 12.5 GB (alone on GPU).",
+    "_note": "video_guide 必须替换为真实路径。推荐用 scripts/run_refiner.ps1，它会自动注入路径。",
+    "model_type": "magi2_refiner",
+    "prompt": "A rainy neon street at night, cinematic, shallow depth of field. A woman in a yellow raincoat walks toward the camera under a transparent umbrella. 0-4s: she walks past glowing shop signs, reflections shimmering on the wet pavement. 4-7s: she stops and looks up at the sky. 7-10s: she smiles and says \"Finally, the rain.\" Sound: steady rain drumming on the umbrella, distant traffic, her soft clear voice.",
+    "resolution": "1920x1088",
+    "video_length": 249,
+    "num_inference_steps": 5,
+    "guidance_scale": 2.0,
+    "flow_shift": 5.0,
+    "sample_solver": "unipc",
+    "seed": 42,
+    "video_guide": "__PREVIEW_VIDEO__",
+    "video_prompt_type": "V",
+    "audio_prompt_type": "K"
+}
