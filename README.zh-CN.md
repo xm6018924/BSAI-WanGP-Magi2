@@ -30,7 +30,40 @@ WanGP（mmgp）走的是**流式调度**：专家按需换入、层间流水，�
 
 完整数据（含固定开销拆解、显存曲线、画质对比）见 [docs/benchmark.md](docs/benchmark.md)。
 
-## 快速开始
+## 在 ComfyUI 里跑
+
+插件源码在 `comfyui/`，安装：
+
+```powershell
+.\install_comfyui.ps1 -ComfyUI "C:\BSAI\ComfyUI-BSAI_pro_v36_lig\ComfyUI"
+```
+
+脚本默认建目录联接，改源码立刻生效。重启 ComfyUI 后在节点菜单搜 `BSAI Magi2`：
+
+| 节点 | 作用 |
+|---|---|
+| **BSAI Magi2 Check** | 环境自检，先点这个，全绿再往下 |
+| **BSAI Magi2 Preview** | 出 896×512 预览 |
+| **BSAI Magi2 Refiner** | 精修到 1080p |
+
+两个现成工作流可以直接拖进 ComfyUI：
+
+- `comfyui/workflows/magi2_quick_test.json` — 4 步链路验证，约 25 分钟
+- `comfyui/workflows/magi2_two_stage.json` — 完整两段式，约 1h33m
+
+**为什么是子进程而不是原生节点**：ComfyUI 跑 Python 3.13 + torch 2.11，WanGP 跑 3.11 + torch 2.10。
+triton-windows、flash-attn、mmgp 都锁死了 torch 版本，两个环境无法在同一个进程里共存 ——
+在 ComfyUI 里 `import` WanGP 的模型会直接炸。
+
+所以节点的定位是"调度器"：写配置 → 起 WanGP 子进程 → 盯日志 → 收回 mp4。
+模型始终在 WanGP 自己的环境里跑，ComfyUI 只负责编排和显示结果。
+
+**显存**：节点默认在启动前调 `unload_all_models()` 让出显存。refiner 要 12.5 GB，
+ComfyUI 常驻几 GB，24 GB 卡够用；如果里面还坐着别的模型，先手动卸载。
+
+## 命令行方式
+
+不装插件也能跑，适合批处理或无人值守：
 
 ```powershell
 # 0. 装好 WanGP 和依赖（见 docs/deploy.md）
@@ -57,6 +90,15 @@ cd ..\scripts
 ## 目录
 
 ```
+comfyui/      ComfyUI 插件
+  __init__.py                        节点注册入口
+  nodes/nodes.py                     Preview / Refiner / Check 三个节点
+  nodes/bridge.py                    WanGP 子进程桥接
+  workflows/magi2_two_stage.json     两段式工作流（可直接拖入）
+  workflows/magi2_quick_test.json    4 步快速验证
+
+install_comfyui.ps1                 安装插件到 custom_nodes
+
 workflows/    可复现的 process 配置
   01_preview_896x512_100steps.json   主力预览档
   02_refiner_1080p_5steps.json       精修档（含占位符，由脚本注入路径）

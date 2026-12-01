@@ -33,7 +33,34 @@ Output: 1904×1088 / 25 fps / 249 frames / 9.96 s / 63 MB, with an AAC audio tra
 
 Full breakdown in [docs/benchmark.md](docs/benchmark.md).
 
-## Quick start
+## Running inside ComfyUI
+
+The plugin lives in `comfyui/`:
+
+```powershell
+.\install_comfyui.ps1 -ComfyUI "C:\path\to\ComfyUI"
+```
+
+Restart ComfyUI and search for `BSAI Magi2` in the node menu. Three nodes:
+**Check** (environment self-test — run this first), **Preview**, and **Refiner**.
+
+Two ready-made graphs to drag in:
+
+- `comfyui/workflows/magi2_quick_test.json` — 4-step link check, ~25 min
+- `comfyui/workflows/magi2_two_stage.json` — full two-stage, ~1h33m
+
+**Why subprocess and not native nodes:** ComfyUI runs Python 3.13 + torch 2.11 while
+WanGP runs 3.11 + torch 2.10, and triton-windows / flash-attn / mmgp all pin torch
+versions. The two environments cannot coexist in one process — importing WanGP from
+inside ComfyUI fails outright.
+
+So the nodes act as a scheduler: write config, spawn WanGP, tail the log, collect the
+mp4. The model stays in its own environment. Nodes call `unload_all_models()` before
+launching to free VRAM; the refiner needs 12.5 GB.
+
+## Command line
+
+No plugin required — handy for batch or unattended runs:
 
 ```powershell
 # 0. install WanGP + deps (see docs/deploy.md)
